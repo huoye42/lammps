@@ -1,0 +1,36 @@
+# 3d Lennard-Jones melt with five gem5 statistics windows
+
+variable        x index 1
+variable        y index 1
+variable        z index 1
+
+variable        xx equal 20*$x
+variable        yy equal 20*$y
+variable        zz equal 20*$z
+
+units           lj
+atom_style      atomic
+
+lattice         fcc 0.8442
+region          box block 0 ${xx} 0 ${yy} 0 ${zz}
+create_box      1 box
+create_atoms    1 box
+mass            1 1.0
+
+velocity        all create 1.44 87287 loop geom
+
+pair_style      lj/cut 2.5
+pair_coeff      1 1 1.0 1.0 2.5
+
+neighbor        0.3 bin
+neigh_modify    delay 0 every 20 check no
+
+fix             1 all nve
+fix             gem5reset all gem5/roi reset 0
+fix             gem5window20 all gem5/roi dumpreset 20
+fix             gem5window40 all gem5/roi dumpreset 40
+fix             gem5window60 all gem5/roi dumpreset 60
+fix             gem5window80 all gem5/roi dumpreset 80
+fix             gem5window100 all gem5/roi dumpreset 100
+
+run             100

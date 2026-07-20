@@ -255,6 +255,24 @@ endif()
 add_executable(lmp ${MAIN_SOURCES})
 target_link_libraries(lmp PRIVATE lammps)
 set_target_properties(lmp PROPERTIES OUTPUT_NAME ${LAMMPS_BINARY})
+
+# Optional gem5 ROI markers.  Keep this disabled for normal LAMMPS builds so
+# the standard binary has no dependency on gem5's m5ops library.
+option(ENABLE_GEM5_ROI "Enable the fix gem5/roi timestep marker" OFF)
+set(GEM5_SOURCE_DIR "" CACHE PATH "Path to the gem5 source tree")
+set(GEM5_M5OPS_LIBRARY "" CACHE FILEPATH "Path to the X86 libm5.a archive")
+if(ENABLE_GEM5_ROI)
+  if(NOT EXISTS "${GEM5_SOURCE_DIR}/include/gem5/m5ops.h")
+    message(FATAL_ERROR "ENABLE_GEM5_ROI requires a valid GEM5_SOURCE_DIR")
+  endif()
+  if(NOT EXISTS "${GEM5_M5OPS_LIBRARY}")
+    message(FATAL_ERROR "ENABLE_GEM5_ROI requires GEM5_M5OPS_LIBRARY")
+  endif()
+  target_compile_definitions(lammps PRIVATE LMP_GEM5_ROI)
+  target_include_directories(lammps PRIVATE "${GEM5_SOURCE_DIR}/include")
+  target_link_libraries(lmp PRIVATE "${GEM5_M5OPS_LIBRARY}")
+endif()
+
 # re-export all symbols for plugins
 if(PKG_PLUGIN AND (NOT ((CMAKE_SYSTEM_NAME STREQUAL "Windows"))))
   set_target_properties(lmp PROPERTIES ENABLE_EXPORTS TRUE)
